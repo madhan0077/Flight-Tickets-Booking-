@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Flight Booking System</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#eef4ff;
+    padding:40px;
+}
+
+.container{
+    max-width:1100px;
+    margin:auto;
+}
+
+.booking-box{
+    background:white;
+    padding:30px;
+    border-radius:20px;
+    box-shadow:0 10px 20px rgba(0,0,0,0.15);
+    margin-bottom:40px;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:30px;
+    color:#0066ff;
+}
+
+.form-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:20px;
+}
+
+.input-box{
+    display:flex;
+    flex-direction:column;
+}
+
+.input-box label{
+    margin-bottom:8px;
+    font-weight:bold;
+}
+
+.input-box input,
+.input-box select{
+    padding:12px;
+    border:1px solid #ccc;
+    border-radius:10px;
+    font-size:16px;
+}
+
+.btn{
+    width:100%;
+    margin-top:20px;
+    padding:15px;
+    background:#0066ff;
+    color:white;
+    border:none;
+    border-radius:12px;
+    font-size:18px;
+    cursor:pointer;
+}
+
+.btn:hover{
+    background:#004ecc;
+}
+
+#availableFlights{
+    display:none;
+    margin-top:20px;
+    padding:20px;
+    background:#f5f8ff;
+    border-radius:15px;
+}
+
+.ticket{
+    display:none;
+    width:100%;
+    background:white;
+    border-radius:20px;
+    overflow:hidden;
+    box-shadow:0 10px 25px rgba(0,0,0,0.2);
+    margin-top:30px;
+}
+
+.ticket-main{
+    display:flex;
+    flex-wrap:wrap;
+}
+
+.left{
+    width:30%;
+    min-height:350px;
+    color:white;
+    padding:30px;
+    background:linear-gradient(135deg,#0077ff,#00c6ff);
+}
+
+.left h2{
+    font-size:35px;
+}
+
+.plane{
+    font-size:90px;
+    text-align:center;
+    margin-top:70px;
+}
+
+.right{
+    width:70%;
+    padding:30px;
+}
+
+.top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.boarding{
+    background:#0077ff;
+    color:white;
+    padding:8px 18px;
+    border-radius:20px;
+}
+
+.route{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin:40px 0;
+}
+
+.city{
+    text-align:center;
+}
+
+.city h3{
+    font-size:40px;
+}
+
+.flight-line{
+    flex:1;
+    border-top:2px dashed #888;
+    margin:0 20px;
+    position:relative;
+}
+
+.flight-line::after{
+    content:"✈";
+    position:absolute;
+    top:-15px;
+    left:50%;
+    transform:translateX(-50%);
+    font-size:24px;
+    color:#0077ff;
+}
+
+.details{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:15px;
+}
+
+.box{
+    background:#f5f8ff;
+    padding:15px;
+    border-radius:12px;
+}
+
+.box span{
+    display:block;
+    color:gray;
+    font-size:13px;
+}
+
+.flight-card{
+    background:white;
+    padding:20px;
+    margin-top:15px;
+    border-radius:15px;
+    box-shadow:0 5px 10px rgba(0,0,0,0.1);
+}
+
+@media(max-width:900px){
+
+.form-grid{
+    grid-template-columns:1fr;
+}
+
+.left,
+.right{
+    width:100%;
+}
+
+.details{
+    grid-template-columns:repeat(2,1fr);
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="booking-box">
+
+<h1>Flight Booking</h1>
+
+<div class="form-grid">
+
+<div class="input-box">
+<label>Passenger Name</label>
+<input type="text" id="name" placeholder="Enter Name">
+</div>
+
+<div class="input-box">
+<label>Date</label>
+<input type="date" id="date">
+</div>
+
+<!-- FROM SELECT -->
+
+<div class="input-box">
+<label>From</label>
+
+<select id="from">
+<option>Select Flight First</option>
+</select>
+
+</div>
+
+<!-- TO SELECT -->
+
+<div class="input-box">
+<label>To</label>
+
+<select id="to">
+<option>Select Flight First</option>
+</select>
+
+</div>
+
+<div class="input-box">
+<label>Class</label>
+
+<select id="class">
+<option>Economy</option>
+<option>Business</option>
+<option>First Class</option>
+</select>
+
+</div>
+
+</div>
+
+<button class="btn" onclick="showFlights()">
+Show Available Flights
+</button>
+
+<div id="availableFlights"></div>
+
+<button class="btn" onclick="generateTicket()">
+Book Flight
+</button>
+
+</div>
+
+<!-- TICKET -->
+
+<div class="ticket" id="ticket">
+
+<div class="ticket-main">
+
+<div class="left">
+
+<h2>SKY AIR</h2>
+
+<p>Your Journey Begins Here</p>
+
+<div class="plane">✈</div>
+
+</div>
+
+<div class="right">
+
+<div class="top">
+
+<h2>Boarding Pass</h2>
+
+<div class="boarding" id="flightNo">
+FLIGHT #SA101
+</div>
+
+</div>
+
+<div class="route">
+
+<div class="city">
+<h3 id="ticketFrom">MAA</h3>
+<p>Departure</p>
+</div>
+
+<div class="flight-line"></div>
+
+<div class="city">
+<h3 id="ticketTo">DXB</h3>
+<p>Arrival</p>
+</div>
+
+</div>
+
+<div class="details">
+
+<div class="box">
+<span>Passenger</span>
+<strong id="ticketName">Madhan</strong>
+</div>
+
+<div class="box">
+<span>Date</span>
+<strong id="ticketDate">2026-05-25</strong>
+</div>
+
+<div class="box">
+<span>Seat</span>
+<strong id="seatNo">12A</strong>
+</div>
+
+<div class="box">
+<span>Gate</span>
+<strong id="gateNo">B4</strong>
+</div>
+
+<div class="box">
+<span>Departure Time</span>
+<strong id="ticketTime">10:30</strong>
+</div>
+
+<div class="box">
+<span>Arrival</span>
+<strong id="arrivalTime">1:45 PM</strong>
+</div>
+
+<div class="box">
+<span>Class</span>
+<strong id="ticketClass">Business</strong>
+</div>
+
+<div class="box">
+<span>Terminal</span>
+<strong>T2</strong>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+// FLIGHT DATABASE
+
+const flights = [
+
+{
+from:"Chennai",
+to:"Dubai",
+times:["08:00","10:30","14:00"],
+flightNo:"SA101",
+arrival:"5:30 PM"
+},
+
+{
+from:"Mumbai",
+to:"London",
+times:["07:00","16:00"],
+flightNo:"SA202",
+arrival:"11:45 PM"
+},
+
+{
+from:"Delhi",
+to:"Singapore",
+times:["09:00","13:00","18:00"],
+flightNo:"SA303",
+arrival:"10:15 PM"
+},
+
+{
+from:"Bangalore",
+to:"Paris",
+times:["06:00","12:00"],
+flightNo:"SA404",
+arrival:"9:30 PM"
+},
+
+{
+from:"Hyderabad",
+to:"Tokyo",
+times:["05:00","15:00"],
+flightNo:"SA505",
+arrival:"6:45 AM"
+}
+
+];
+
+let selectedFlight = null;
+
+// SHOW FLIGHTS
+
+function showFlights(){
+
+let result =
+document.getElementById("availableFlights");
+
+result.style.display = "block";
+
+let html = `
+<h2 style="color:#0066ff;">
+Available Flights
+</h2>
+`;
+
+flights.forEach(flight => {
+
+let randomTime =
+flight.times[
+Math.floor(Math.random()*flight.times.length)
+];
+
+html += `
+
+<div class="flight-card">
+
+<h3>
+Flight No : ${flight.flightNo}
+</h3>
+
+<p style="margin-top:10px;">
+${flight.from} → ${flight.to}
+</p>
+
+<p style="margin-top:10px;">
+Time :
+<b>${randomTime}</b>
+</p>
+
+<button
+style="
+margin-top:15px;
+padding:10px 20px;
+background:#0077ff;
+color:white;
+border:none;
+border-radius:10px;
+cursor:pointer;
+"
+onclick="
+selectFlight(
+'${flight.flightNo}',
+'${flight.from}',
+'${flight.to}',
+'${randomTime}',
+'${flight.arrival}'
+)
+"
+>
+Select Flight
+</button>
+
+</div>
+
+`;
+
+});
+
+result.innerHTML = html;
+
+}
+
+// SELECT FLIGHT
+
+function selectFlight(flightNo,from,to,time,arrival){
+
+selectedFlight = {
+
+flightNo,
+from,
+to,
+time,
+arrival
+
+};
+
+// AUTO FILL SELECT BOXES
+
+document.getElementById("from").innerHTML =
+`<option>${from}</option>`;
+
+document.getElementById("to").innerHTML =
+`<option>${to}</option>`;
+
+alert(
+"Flight Selected\n\n" +
+flightNo + "\n" +
+from + " → " + to + "\n" +
+time
+);
+
+}
+
+// GENERATE TICKET
+
+function generateTicket(){
+
+if(selectedFlight == null){
+
+alert("Please Select Flight");
+return;
+
+}
+
+let name =
+document.getElementById("name").value;
+
+let date =
+document.getElementById("date").value;
+
+let flightClass =
+document.getElementById("class").value;
+
+// RANDOM SEAT
+
+let seat =
+Math.floor(Math.random()*50)+1;
+
+let letter =
+["A","B","C","D"][Math.floor(Math.random()*4)];
+
+let seatNo = seat + letter;
+
+// RANDOM GATE
+
+let gate =
+"B" + Math.floor(Math.random()*10);
+
+// UPDATE TICKET
+
+document.getElementById("ticketName").innerText =
+name;
+
+document.getElementById("ticketFrom").innerText =
+selectedFlight.from.toUpperCase();
+
+document.getElementById("ticketTo").innerText =
+selectedFlight.to.toUpperCase();
+
+document.getElementById("ticketDate").innerText =
+date;
+
+document.getElementById("ticketTime").innerText =
+selectedFlight.time;
+
+document.getElementById("ticketClass").innerText =
+flightClass;
+
+document.getElementById("flightNo").innerText =
+"FLIGHT #" + selectedFlight.flightNo;
+
+document.getElementById("arrivalTime").innerText =
+selectedFlight.arrival;
+
+document.getElementById("seatNo").innerText =
+seatNo;
+
+document.getElementById("gateNo").innerText =
+gate;
+
+// SHOW TICKET
+
+document.getElementById("ticket").style.display =
+"block";
+
+}
+
+</script>
+
+</body>
+</html>
+
